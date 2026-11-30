@@ -1,0 +1,254 @@
+definitions:
+  main.DishListResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/menu.Dish'
+        type: array
+      meta:
+        additionalProperties: {}
+        type: object
+    type: object
+  main.DishResponse:
+    properties:
+      data:
+        $ref: '#/definitions/menu.Dish'
+    type: object
+  main.ErrorResponse:
+    properties:
+      error:
+        additionalProperties:
+          type: string
+        type: object
+    type: object
+  main.OrderResponse:
+    properties:
+      data:
+        $ref: '#/definitions/order.Order'
+    type: object
+  main.ValidationErrorResponse:
+    properties:
+      error:
+        additionalProperties: {}
+        type: object
+    type: object
+  main.createOrderRequest:
+    properties:
+      area:
+        type: string
+      dish_ids:
+        items:
+          type: string
+        type: array
+      phone:
+        type: string
+    type: object
+  main.patchOrderRequest:
+    properties:
+      status:
+        $ref: '#/definitions/order.Status'
+    type: object
+  menu.Dish:
+    properties:
+      id:
+        type: string
+      is_fasting:
+        type: boolean
+      name:
+        type: string
+      price_santim:
+        description: Money is represented in integer santim to avoid floating-point
+          errors
+        type: integer
+    type: object
+  order.Order:
+    properties:
+      area:
+        type: string
+      id:
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/menu.Dish'
+        type: array
+      phone:
+        type: string
+      placed_at:
+        type: string
+      status:
+        allOf:
+        - $ref: '#/definitions/order.Status'
+        description: Custom enum type with custom JSON marshaling
+      total_santim:
+        description: Money remains integer santim across calculation and output
+        type: integer
+    type: object
+  order.Status:
+    enum:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    type: integer
+    x-enum-varnames:
+    - StatusPlaced
+    - StatusAccepted
+    - StatusCooking
+    - StatusOnTheWay
+    - StatusDelivered
+info:
+  contact: {}
+paths:
+  /v1/dishes:
+    get:
+      description: Returns a paginated, filterable list of menu items.
+      parameters:
+      - description: Filter by fasting status
+        in: query
+        name: fasting
+        type: boolean
+      - default: name
+        description: Sort field (name, -name, price, -price)
+        in: query
+        name: sort
+        type: string
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.DishListResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      summary: List dishes
+      tags:
+      - dishes
+  /v1/dishes/{id}:
+    get:
+      description: Fetch details of a specific dish by ID.
+      parameters:
+      - description: Dish ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.DishResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      summary: Fetch single dish
+      tags:
+      - dishes
+  /v1/orders:
+    post:
+      consumes:
+      - application/json
+      description: Places a new food order for delivery in served areas.
+      parameters:
+      - description: Order Details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/main.createOrderRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/main.OrderResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/main.ValidationErrorResponse'
+      summary: Create food order
+      tags:
+      - orders
+  /v1/orders/{id}:
+    get:
+      description: Retrieves an existing order by ID.
+      parameters:
+      - description: Order ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.OrderResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      summary: Fetch order details
+      tags:
+      - orders
+    patch:
+      consumes:
+      - application/json
+      description: Updates the workflow status of an active order.
+      parameters:
+      - description: Order ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Status Patch
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/main.patchOrderRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.OrderResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      summary: Update order status
+      tags:
+      - orders
+swagger: "2.0"
