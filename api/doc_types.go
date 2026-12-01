@@ -2,7 +2,7 @@ package main
 
 import (
 	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/menu"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/order"
+	"github.com/IBT-MERN-STACK/addis-eats-backend/order"
 )
 
 type DishListResponse struct {

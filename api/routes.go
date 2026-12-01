@@ -1,6 +1,10 @@
 package main
 
-import "net/http"
+import (
+	"net/http"
+
+	httpSwagger "github.com/swaggo/http-swagger"
+)
 
 // routes defines the application's central routing table.
 // TEACHING NOTE (REST Naming):
@@ -9,6 +13,7 @@ import "net/http"
 // 3. Catch-All Route: Catch-all `"/"` guarantees unmapped URLs answer with JSON error envelopes.
 func (app *application) routes() http.Handler {
 	mux := http.NewServeMux()
+	mux.Handle("GET /swagger/", httpSwagger.WrapHandler)
 
 	// System Endpoints
 	mux.HandleFunc("GET /v1/health", app.health)
@@ -25,7 +30,7 @@ func (app *application) routes() http.Handler {
 	// Catch-all Unmatched Route
 	mux.HandleFunc("/", app.notFoundRoute)
 
-	return mux
+	return chain(mux, app.recoverPanic, app.requestID, app.logRequest, app.secureHeaders, app.enableCORS)
 }
 
 func (app *application) notFoundRoute(w http.ResponseWriter, r *http.Request) {

@@ -59,7 +59,7 @@ func (app *application) listDishes(w http.ResponseWriter, r *http.Request) {
 	// 3. Delegate Pagination & Filtering to Store Layer [11]
 	dishes, total, err := app.dishes.Page(q, page, limit)
 	if err != nil {
-		app.serverError(w, err)
+		app.serverError(w, r, err)
 		return
 	}
 
@@ -99,7 +99,7 @@ func (app *application) showDish(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, menu.ErrNotFound):
 		app.notFound(w, "dish not found")
 	case err != nil:
-		app.serverError(w, err)
+		app.serverError(w, r, err)
 	default:
 		w.Header().Set("Cache-Control", "public, max-age=60")
 		writeJSON(w, http.StatusOK, envelope{"data": dish})

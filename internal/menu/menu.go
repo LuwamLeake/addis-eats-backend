@@ -1,10 +1,15 @@
 package menu
 
-import (
-	"errors"
-)
+import "errors"
 
 var ErrNotFound = errors.New("dish not found")
+
+var SortFields = []string{
+	"name",
+	"-name",
+	"price",
+	"-price",
+}
 
 type Dish struct {
 	ID          string `json:"id"`
@@ -14,7 +19,14 @@ type Dish struct {
 	Note        string `json:"note,omitempty"`
 }
 
+type Query struct {
+	Fasting *bool
+	Sort    string
+}
+
 type DishReader interface {
 	All() ([]Dish, error)
 	ByID(id string) (Dish, error)
+	Page(q Query, page, limit int) ([]Dish, int, error)
+	ETag(q Query) string
 }

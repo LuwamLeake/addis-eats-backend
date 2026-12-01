@@ -1,6 +1,11 @@
 package menu
 
 import (
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"sort"
+	"strings"
 	"sync"
 )
 
@@ -9,8 +14,8 @@ type memoryStore struct {
 	dishes []Dish
 }
 
-// NewMemoryStore seeds the eight initial Addis Eats dishes
-func NewMemoryStore() *memoryStore {
+// NewMemoryStore seeds the eight initial Addis Eats dishes.
+func NewMemoryStore() DishReader {
 	return &memoryStore{
 		dishes: []Dish{
 			{ID: "d1", Name: "Shiro Wot", PriceSantim: 12000, IsFasting: true, Note: "Classic chickpea stew"},
@@ -26,13 +31,8 @@ func NewMemoryStore() *memoryStore {
 }
 
 func (s *memoryStore) All() ([]Dish, error) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-
-	// Return a copy to prevent concurrent mutation
-	dst := make([]Dish, len(s.dishes))
-	copy(dst, s.dishes)
-	return dst, nil
+    dishes, _, err := s.Page(Query{Sort: "name"}, 1, 100)
+    return dishes, err
 }
 
 func (s *memoryStore) ByID(id string) (Dish, error) {
@@ -45,4 +45,58 @@ func (s *memoryStore) ByID(id string) (Dish, error) {
 		}
 	}
 	return Dish{}, ErrNotFound
+}
+
+func (s *memoryStore) Page(q Query, page, limit int) ([]Dish, int, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	if page < 1 || limit < 1 {
+		return []Dish{}, 0, nil
+	}
+
+	var filtered []Dish
+
+	for _, d := range s.dishes {
+		if q.Fasting != nil && d.IsFasting != *q.Fasting {
+			continue
+		}
+		filtered = append(filtered, d)
+	}
+
+	total := len(filtered)
+
+	sort.Slice(filtered, func(i, j int) bool {
+		switch q.Sort {
+		case "-name":
+			return strings.Compare(filtered[i].Name, filtered[j].Name) > 0
+		case "price":
+			return filtered[i].PriceSantim < filtered[j].PriceSantim
+		case "-price":
+			return filtered[i].PriceSantim > filtered[j].PriceSantim
+		default:
+			return strings.Compare(filtered[i].Name, filtered[j].Name) < 0
+		}
+	})
+
+	offset := (page - 1) * limit
+	if offset >= total {
+		return []Dish{}, total, nil
+	}
+
+	end := min(offset+limit, total)
+
+	result := make([]Dish, end-offset)
+	copy(result, filtered[offset:end])
+
+	return result, total, nil
+}
+
+func (s *memoryStore) ETag(q Query) string {
+	dishes, total, _ := s.Page(q, 1, 1000)
+
+	data, _ := json.Marshal(dishes)
+	hash := sha256.Sum256(data)
+
+	return fmt.Sprintf(`W/"%x-%d"`, hash[:8], total)
 }

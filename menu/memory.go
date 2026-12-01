@@ -105,10 +105,11 @@ func (s *MemoryStore) ETag(q Query) string {
 	dishes, total, _ := s.Page(q, 1, 1000)
 
 	h := sha256.New()
-	h.Write([]byte(fmt.Sprintf("%d-%d", total, len(dishes))))
+	h.Write(fmt.Appendf(nil, "%d-%d", total, len(dishes)))
+
 	for _, d := range dishes {
-		h.Write([]byte(fmt.Sprintf("%s:%d;", d.ID, d.PriceSantim)))
+		h.Write(fmt.Appendf(nil, "%s:%d;", d.ID, d.PriceSantim))
 	}
 
-	return fmt.Sprintf(`W/"%x"`, h.Sum(nil)[:8]) // Formatted as weak ETag (W/"...")
+	return fmt.Sprintf(`W/"%x"`, h.Sum(nil)[:8])
 }
