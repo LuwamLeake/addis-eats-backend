@@ -10,10 +10,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/binyam-ta/capstone-go/internal/auth"
-	"github.com/binyam-ta/capstone-go/internal/menu"
-	"github.com/binyam-ta/capstone-go/internal/order"
-	"github.com/binyam-ta/capstone-go/internal/seed"
+	"github.com/LuwamLeake/addis-eats-backend/tree/master/project/internal/auth"
+	"github.com/LuwamLeake/addis-eats-backend/tree/master/project/internal/menu"
+	"github.com/LuwamLeake/addis-eats-backend/tree/master/project/internal/order"
+	"github.com/LuwamLeake/addis-eats-backend/tree/master/project/internal/seed"
 )
 
 // Test 5: End-to-End Handler Lifecycle using net/http/httptest with a fresh store per test.

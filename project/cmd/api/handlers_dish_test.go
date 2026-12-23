@@ -9,9 +9,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/binyam-ta/capstone-go/internal/auth"
-	"github.com/binyam-ta/capstone-go/internal/menu"
-	"github.com/binyam-ta/capstone-go/internal/seed"
+	"github.com/LuwamLeake/addis-eats-backend/tree/master/project/internal/auth"
+	"github.com/LuwamLeake/addis-eats-backend/tree/master/project/menu"
+	"github.com/LuwamLeake/addis-eats-backend/tree/master/project/internal/seed"
 )
 
 func newDishTestApp() *application {

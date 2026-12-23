@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/binyam-ta/capstone-go/internal/auth"
+	"github.com/LuwamLeake/addis-eats-backend/tree/master/project/internal/auth"
 )
 
 type requestIDKey struct{}

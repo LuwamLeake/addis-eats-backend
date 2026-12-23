@@ -3,9 +3,9 @@ package main
 import (
 	"testing"
 
-	"github.com/binyam-ta/capstone-go/internal/auth"
-	"github.com/binyam-ta/capstone-go/internal/order"
-	"github.com/binyam-ta/capstone-go/internal/user"
+	"https://github.com/LuwamLeake/addis-eats-backend/tree/master/project/internal/auth"
+	"https://github.com/LuwamLeake/addis-eats-backend/tree/master/project/internal/order"
+	"https://github.com/LuwamLeake/addis-eats-backend/tree/master/project/internal/user"
 )
 
 // Test 3: Policy Functions — 3 roles × 3 ownership scenarios (9 matrix cases) for both canView and canModify.

@@ -1,0 +1,175 @@
+{
+  "info": {
+    "name": "Addis Eats API (Day 72)",
+    "description": "Core resource spine requests for dishes, orders, lifecycle transitions, and role-scoped listing.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "customerToken", "value": "dev-customer-token" },
+    { "key": "restaurantToken", "value": "dev-restaurant-token" },
+    { "key": "courierToken", "value": "dev-courier-token" }
+  ],
+  "item": [
+    {
+      "name": "Healthcheck",
+      "request": { "method": "GET", "url": "{{baseUrl}}/v1/healthcheck" }
+    },
+    {
+      "name": "Dishes - List All",
+      "request": { "method": "GET", "url": "{{baseUrl}}/v1/dishes" }
+    },
+    {
+      "name": "Dishes - Filter (non-fasting & unavailable)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/v1/dishes?fasting=false&available=false" }
+    },
+    {
+      "name": "Dishes - Paginate (page=2, limit=5)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/v1/dishes?page=2&limit=5" }
+    },
+    {
+      "name": "Dishes - Get One",
+      "request": { "method": "GET", "url": "{{baseUrl}}/v1/dishes/dish-01" }
+    },
+    {
+      "name": "Dishes - Get Missing (404)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/v1/dishes/missing-id" }
+    },
+    {
+      "name": "Dishes - Create (Restaurant 201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{restaurantToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Awaze Tibs\",\n  \"price_santim\": 19500,\n  \"is_fasting\": false\n}" },
+        "url": "{{baseUrl}}/v1/dishes"
+      }
+    },
+    {
+      "name": "Dishes - Create Invalid Price (422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{restaurantToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Bad Dish\",\n  \"price_santim\": -100,\n  \"is_fasting\": false\n}" },
+        "url": "{{baseUrl}}/v1/dishes"
+      }
+    },
+    {
+      "name": "Dishes - Update Own Dish (200)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{restaurantToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"price_santim\": 18500,\n  \"available\": true\n}" },
+        "url": "{{baseUrl}}/v1/dishes/dish-01"
+      }
+    },
+    {
+      "name": "Orders - Create (Customer 201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"area\": \"Bole\",\n  \"phone\": \"0911223344\",\n  \"items\": [\n    { \"dish_id\": \"dish-01\", \"quantity\": 2 },\n    { \"dish_id\": \"dish-02\", \"quantity\": 1 }\n  ]\n}" },
+        "url": "{{baseUrl}}/v1/orders"
+      }
+    },
+    {
+      "name": "Orders - Create Invalid (422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"area\": \"\",\n  \"phone\": \"0711223344\",\n  \"items\": []\n}" },
+        "url": "{{baseUrl}}/v1/orders"
+      }
+    },
+    {
+      "name": "Orders - Get One (Customer 200)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+        "url": "{{baseUrl}}/v1/orders/order-01"
+      }
+    },
+    {
+      "name": "Orders - Get Unauthorized Ownership (Courier 404)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{courierToken}}" }],
+        "url": "{{baseUrl}}/v1/orders/order-01"
+      }
+    },
+    {
+      "name": "Orders - Patch Accept Pending (Restaurant 200)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{restaurantToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"status\": \"accepted\" }" },
+        "url": "{{baseUrl}}/v1/orders/order-01"
+      }
+    },
+    {
+      "name": "Orders - Patch Invalid Transition (422)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{restaurantToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"status\": \"delivered\" }" },
+        "url": "{{baseUrl}}/v1/orders/order-01"
+      }
+    },
+    {
+      "name": "Orders - Patch Role Forbidden (Customer 403)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"status\": \"accepted\" }" },
+        "url": "{{baseUrl}}/v1/orders/order-01"
+      }
+    },
+    {
+      "name": "Orders - List as Customer (total=3)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+        "url": "{{baseUrl}}/v1/orders"
+      }
+    },
+    {
+      "name": "Orders - List as Restaurant (total=2)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{restaurantToken}}" }],
+        "url": "{{baseUrl}}/v1/orders"
+      }
+    },
+    {
+      "name": "Orders - List as Courier (total=1)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{courierToken}}" }],
+        "url": "{{baseUrl}}/v1/orders"
+      }
+    }
+  ]
+}

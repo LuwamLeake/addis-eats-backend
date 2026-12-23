@@ -1,9 +1,9 @@
 package main
 
 import (
-	"github.com/binyam-ta/capstone-go/internal/auth"
-	"github.com/binyam-ta/capstone-go/internal/order"
-	"github.com/binyam-ta/capstone-go/internal/user"
+	"github.com/LuwamLeake/addis-eats-backend/tree/master/project/internal/auth"
+	"github.com/LuwamLeake/addis-eats-backend/tree/master/project/internal/order"
+	"github.com/LuwamLeake/addis-eats-backend/tree/master/project/internal/user"
 )
 
 func (app *application) canView(c auth.Claims, o order.Order) bool {
