@@ -1,0 +1,100 @@
+@baseUrl = http://localhost:8080
+@customerToken = dev-customer-token
+@restaurantToken = dev-restaurant-token
+@courierToken = dev-courier-token
+
+### Healthcheck
+GET {{baseUrl}}/v1/healthcheck
+
+### List all dishes
+GET {{baseUrl}}/v1/dishes
+
+### Filter dishes (fasting=false, available=false)
+GET {{baseUrl}}/v1/dishes?fasting=false&available=false
+
+### Paginate dishes
+GET {{baseUrl}}/v1/dishes?page=2&limit=5
+
+### Get single dish
+GET {{baseUrl}}/v1/dishes/dish-01
+
+### Create dish (Restaurant)
+POST {{baseUrl}}/v1/dishes
+Authorization: Bearer {{restaurantToken}}
+Content-Type: application/json
+
+{
+  "name": "Awaze Tibs",
+  "price_santim": 19500,
+  "is_fasting": false
+}
+
+### Update own dish (Restaurant)
+PATCH {{baseUrl}}/v1/dishes/dish-01
+Authorization: Bearer {{restaurantToken}}
+Content-Type: application/json
+
+{
+  "price_santim": 18500
+}
+
+### Create order (Customer)
+POST {{baseUrl}}/v1/orders
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "area": "Bole",
+  "phone": "0911223344",
+  "items": [
+    { "dish_id": "dish-01", "quantity": 2 },
+    { "dish_id": "dish-02", "quantity": 1 }
+  ]
+}
+
+### Get order (Customer owns order-01 -> 200)
+GET {{baseUrl}}/v1/orders/order-01
+Authorization: Bearer {{customerToken}}
+
+### Get order unauthorized (Courier does not own order-01 -> 404)
+GET {{baseUrl}}/v1/orders/order-01
+Authorization: Bearer {{courierToken}}
+
+### Patch order valid (Restaurant pending -> accepted -> 200)
+PATCH {{baseUrl}}/v1/orders/order-01
+Authorization: Bearer {{restaurantToken}}
+Content-Type: application/json
+
+{
+  "status": "accepted"
+}
+
+### Patch order invalid transition (422 naming both states)
+PATCH {{baseUrl}}/v1/orders/order-01
+Authorization: Bearer {{restaurantToken}}
+Content-Type: application/json
+
+{
+  "status": "delivered"
+}
+
+### Patch order role forbidden (403)
+PATCH {{baseUrl}}/v1/orders/order-01
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "status": "accepted"
+}
+
+### List orders as Customer (total = 3)
+GET {{baseUrl}}/v1/orders
+Authorization: Bearer {{customerToken}}
+
+### List orders as Restaurant (total = 2)
+GET {{baseUrl}}/v1/orders
+Authorization: Bearer {{restaurantToken}}
+
+### List orders as Courier (total = 1)
+GET {{baseUrl}}/v1/orders
+Authorization: Bearer {{courierToken}}
